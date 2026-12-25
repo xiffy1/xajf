@@ -1,28 +1,20 @@
-# Rostislav Hrubý — Osobní portfolio (v2)
+# Rostislav Hrubý — Network & Cybersecurity Portfolio
 
-Moderní osobní portfolio zaměřené na vizuální kvalitu, plynulý motion design a nejmodernější frontendový stack.
+Moderní osobní portfolio zaměřené na **síťovou architekturu a kybernetickou bezpečnost**, postavené na nejmodernějším frontendovém stacku s automatickým nasazováním na **GitHub Pages**.
 
 - **Živý web:** https://xiffy1.github.io/xajf/
 - **Stack:** React 19 · TypeScript · Vite 6 · Tailwind CSS v4 · Motion · Lucide React · GitHub Actions CI/CD
 
-## Hlavní prvky
+## Hlavní prvky rozhraní
 
-- **Vizuální architektura & hloubka:** Skleněné karty se specular okraji, kurzorové spotlight osvětlení (`useMotionTemplate`), jemná filmová textura a přepínatelná barevná akcentová schémata (*Violet*, *Cyan*, *Emerald*, *Amber*) + tmavý / světlý režim.
-- **Interaktivní 12-sloupcový Bento Grid:** Živý UI playground uvnitř karty, animovaný radar s živým pražským časem, přehled stacku a vizualizace spring fyziky.
-- **Vizuální ukázky projektů:** Katalog s filtrováním podle kategorií, ručně stavěnými interaktivními UI mockupy přímo v kartách a detailním modalem případové studie.
-- **Příkazová paleta (`Ctrl+K` / `⌘K`):** Okamžitá navigace, kopírování e-mailu a přepínání barevných akcentů i motivu.
+- **Interaktivní NetSec Bento Grid:** Živá SecOps & Firewall konzole (`Firewall` / `Topologie` / `Pravidla`), NOC/SOC uzel s živým pražským časem (`PRG · CET`), technologický arzenál a vizualizace L3–L7 filtrace provozu.
+- **Katalog síťových & bezpečnostních projektů:** Filtrovatelné případové studie (`Síťová architektura`, `Kyberbezpečnost`, `Automatizace & SecOps`) s vlastními vizuálními mockupy (Zero Trust topologie, SIEM telemetrie, CIS audit, Ansible NetDevOps) a detailním modalem.
+- **Vizuální hloubka & `Ctrl+K` paleta:** Kurzorové spotlight karty, přepínatelné barevné akcenty (*Cyber Cyan*, *Emerald SOC*, *Violet Nebula*, *Amber Threat*), tmavý / světlý režim a okamžitá klávesová navigace.
 
 ## Jak upravit vlastní obsah
 
-Všechny texty, projekty, zkušenosti, stack a kontakty najdeš přehledně v jednom typovaném souboru:
+Veškeré texty, projekty, zkušenosti, technologie a kontakty najdeš v jednom typovaném souboru:
 
 - [`src/data/portfolio.ts`](./src/data/portfolio.ts)
 
-Po jakékoli úpravě a uložení změny do větve `main` (klidně přímo v prohlížeči na GitHubu) se automaticky spustí workflow **GitHub Actions** (`.github/workflows/deploy.yml`), který projekt sestaví přes Vite a nasadí na GitHub Pages.
-
-## Lokální vývoj
-
-```bash
-npm install
-npm run dev
-```
+Po úpravě a uložení změny do větve `main` (klidně přímo na GitHubu) se automaticky spustí workflow **GitHub Actions** (`.github/workflows/deploy.yml`), který projekt sestaví a nasadí na GitHub Pages.
