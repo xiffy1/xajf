@@ -1,24 +1,28 @@
-# Rostislav Hrubý — Osobní portfolio
+# Rostislav Hrubý — Osobní portfolio (v2)
 
-Minimalistické, moderní a extrémně rychlé osobní portfolio nasazené na **GitHub Pages**.
+Moderní osobní portfolio zaměřené na vizuální kvalitu, plynulý motion design a nejmodernější frontendový stack.
 
 - **Živý web:** https://xiffy1.github.io/xajf/
-- **Architektura:** Jeden statický dokument `index.html` + `.nojekyll` (0 externích závislostí, 0 externích fontů, okamžité vykreslení).
+- **Stack:** React 19 · TypeScript · Vite 6 · Tailwind CSS v4 · Motion · Lucide React · GitHub Actions CI/CD
 
-## Hlavní prvky rozhraní
+## Hlavní prvky
 
-- **Maximální výkon:** Jediný HTTP požadavek (~6 KB po kompresi), nulové blokující skripty i styly a nulový posun layoutu (CLS 0.00).
-- **Rychlá příkazová paleta (`Ctrl+K` / `⌘K`):** Okamžitá navigace a akce přímo z klávesnice.
-- **Tmavý a světlý režim (`T`):** Automatická detekce systémového motivu bez probliknutí a ruční přepínač.
-- **Přístupnost (WCAG AAA):** Sémantické HTML5, vysoký kontrast a plná ovladatelnost z klávesnice.
+- **Vizuální architektura & hloubka:** Skleněné karty se specular okraji, kurzorové spotlight osvětlení (`useMotionTemplate`), jemná filmová textura a přepínatelná barevná akcentová schémata (*Violet*, *Cyan*, *Emerald*, *Amber*) + tmavý / světlý režim.
+- **Interaktivní 12-sloupcový Bento Grid:** Živý UI playground uvnitř karty, animovaný radar s živým pražským časem, přehled stacku a vizualizace spring fyziky.
+- **Vizuální ukázky projektů:** Katalog s filtrováním podle kategorií, ručně stavěnými interaktivními UI mockupy přímo v kartách a detailním modalem případové studie.
+- **Příkazová paleta (`Ctrl+K` / `⌘K`):** Okamžitá navigace, kopírování e-mailu a přepínání barevných akcentů i motivu.
 
-## Jak si obsah upravit podle sebe
+## Jak upravit vlastní obsah
 
-Veškerý obsah je přehledně označen komentáři `<!-- UPRAV: ... -->` přímo v souboru [`index.html`](./index.html):
+Všechny texty, projekty, zkušenosti, stack a kontakty najdeš přehledně v jednom typovaném souboru:
 
-1. **Úvod a bio** — text představení, zaměření a stav dostupnosti.
-2. **Vybrané projekty** — názvy, popisy, roky, technologie a odkazy.
-3. **Zkušenosti a technologie** — časová osa a seznam dovedností.
-4. **Kontakt** — vlastní e-mailová adresa (`rostislav.hruby@email.cz` ve všech výskytech včetně `mailto:` a `data-copy`) a sociální odkazy.
+- [`src/data/portfolio.ts`](./src/data/portfolio.ts)
 
-Po uložení změn (**Commit changes**) do větve `main` se web na GitHub Pages automaticky aktualizuje během několika desítek sekund.
+Po jakékoli úpravě a uložení změny do větve `main` (klidně přímo v prohlížeči na GitHubu) se automaticky spustí workflow **GitHub Actions** (`.github/workflows/deploy.yml`), který projekt sestaví přes Vite a nasadí na GitHub Pages.
+
+## Lokální vývoj
+
+```bash
+npm install
+npm run dev
+```
