@@ -1,20 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  Activity,
   ArrowRight,
   ArrowUpRight,
   Check,
-  Code2,
   Command,
   Copy,
   Github,
-  Layers,
   Mail,
   MapPin,
   Moon,
-  Palette,
+  Network,
   Search,
-  Sparkles,
+  Server,
+  Shield,
   Sun,
   X,
 } from 'lucide-react';
@@ -30,22 +30,22 @@ import {
   type ProjectItem,
 } from './data/portfolio';
 import {
-  InteractivePlaygroundMockup,
+  InteractiveNetSecConsole,
   PragueRadarVisual,
   ProjectMockup,
   SpotlightCard,
-  SpringPhysicsVisual,
+  ThreatTelemetryVisual,
 } from './components/Mockups';
 
 const NAV_ITEMS = [
   { id: 'domu', label: 'Domů' },
-  { id: 'bento', label: 'Studio' },
+  { id: 'bento', label: 'Infrastruktura' },
   { id: 'projekty', label: 'Projekty' },
-  { id: 'proces', label: 'Proces' },
+  { id: 'proces', label: 'Metodika' },
   { id: 'kontakt', label: 'Kontakt' },
 ] as const;
 
-const CATEGORIES = ['Vše', 'Produkt & UI', 'Web & Motion', 'Open Source'] as const;
+const CATEGORIES = ['Vše', 'Síťová architektura', 'Kyberbezpečnost', 'Automatizace & SecOps'] as const;
 type CategoryFilter = (typeof CATEGORIES)[number];
 
 const normalizeText = (s: string) =>
@@ -55,7 +55,7 @@ export default function App() {
   const [dark, setDark] = useState(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true
   );
-  const [accent, setAccent] = useState<AccentId>('violet');
+  const [accent, setAccent] = useState<AccentId>('cyan');
   const [activeSection, setActiveSection] = useState<string>('domu');
   const [category, setCategory] = useState<CategoryFilter>('Vše');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
@@ -135,7 +135,7 @@ export default function App() {
   function handleAccentChange(next: AccentId) {
     setAccent(next);
     const found = ACCENTS.find((a) => a.id === next);
-    if (found) showToast(`Barevný akcent: ${found.label}`);
+    if (found) showToast(`Barevný profil: ${found.label}`);
   }
 
   function scrollToSection(id: string) {
@@ -145,9 +145,9 @@ export default function App() {
   const commands = useMemo(
     () => [
       { id: 'go-domu', label: 'Přejít na Úvod', hint: 'Sekce', run: () => scrollToSection('domu') },
-      { id: 'go-bento', label: 'Přejít na Bento Studio', hint: 'Sekce', run: () => scrollToSection('bento') },
+      { id: 'go-bento', label: 'Přejít na Síťovou infrastrukturu', hint: 'Sekce', run: () => scrollToSection('bento') },
       { id: 'go-projekty', label: 'Přejít na Vybrané projekty', hint: 'Sekce', run: () => scrollToSection('projekty') },
-      { id: 'go-proces', label: 'Přejít na Proces & Zkušenosti', hint: 'Sekce', run: () => scrollToSection('proces') },
+      { id: 'go-proces', label: 'Přejít na Metodiku & Praxi', hint: 'Sekce', run: () => scrollToSection('proces') },
       { id: 'go-kontakt', label: 'Přejít na Kontakt', hint: 'Sekce', run: () => scrollToSection('kontakt') },
       { id: 'copy-email', label: `Zkopírovat e-mail (${PROFILE.email})`, hint: 'Akce', run: handleCopyEmail },
       {
@@ -158,7 +158,7 @@ export default function App() {
       },
       ...ACCENTS.map((a) => ({
         id: `accent-${a.id}`,
-        label: `Barevný akcent: ${a.label}`,
+        label: `Barevný profil: ${a.label}`,
         hint: 'Paleta',
         run: () => handleAccentChange(a.id),
       })),
@@ -417,22 +417,22 @@ export default function App() {
           </div>
         </section>
 
-        {/* BENTO STUDIO GRID */}
+        {/* BENTO NETSEC OPERATIONS GRID */}
         <section id="bento" className="mt-24 scroll-mt-28 sm:mt-32">
           <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <span className="font-mono text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--accent-1)' }}>
-                01 / Interactive Studio
+                01 / NetSec Operations
               </span>
               <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-zinc-950 sm:text-4xl dark:text-white">
-                Estetika spojená s{' '}
+                Architektura navržená pro{' '}
                 <span className="font-serif font-normal italic text-zinc-600 dark:text-zinc-300">
-                  precizním kódem
+                  maximální odolnost
                 </span>
               </h2>
             </div>
             <p className="max-w-md text-sm text-zinc-600 dark:text-zinc-400">
-              Vyzkoušej si živé prvky přímo v kartách — přepínej akcent celého portfolia, zkoumej motion i architekturu.
+              Interaktivní pohled do mého přístupu — vyzkoušej bezpečnostní konzoli, topologii, pravidla i živý dohled.
             </p>
           </div>
 
@@ -446,16 +446,16 @@ export default function App() {
             >
               <SpotlightCard className="h-full p-6 sm:p-7">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  <Palette className="h-4 w-4" style={{ color: 'var(--accent-1)' }} />
-                  <span>Živý UI Playground</span>
+                  <Shield className="h-4 w-4" style={{ color: 'var(--accent-1)' }} />
+                  <span>SecOps &amp; Firewall Konzole</span>
                 </div>
                 <h3 className="mt-2 text-xl font-bold tracking-tight text-zinc-950 dark:text-white">
-                  Interaktivní rozhraní, které reaguje na každý pohyb
+                  Vícevrstvá obrana od perimetru po jednotlivé segmenty
                 </h3>
                 <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
-                  Navrhuji adaptivní vizuální systémy s okamžitým přepínáním témat, promyšleným světlem a čistou geometrií.
+                  Kombinuji striktní řízení přístupu (Zero Trust), šifrované tunely a hloubkovou inspekci paketů.
                 </p>
-                <InteractivePlaygroundMockup accent={accent} onChangeAccent={handleAccentChange} />
+                <InteractiveNetSecConsole accent={accent} onChangeAccent={handleAccentChange} />
               </SpotlightCard>
             </motion.div>
 
@@ -469,13 +469,13 @@ export default function App() {
               <SpotlightCard className="h-full p-6 sm:p-7">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   <MapPin className="h-4 w-4" style={{ color: 'var(--accent-1)' }} />
-                  <span>Lokace &amp; dostupnost</span>
+                  <span>NOC / SOC &amp; Působnost</span>
                 </div>
                 <h3 className="mt-2 text-xl font-bold tracking-tight text-zinc-950 dark:text-white">
-                  Česká republika, remote po celém světě
+                  Česká republika, vzdálený dohled odkudkoliv
                 </h3>
                 <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
-                  Spolupráce s týmy v Česku i zahraničí s rychlou asynchronní komunikací.
+                  Návrh topologií, nasazení na místě i bezpečná správa a dohled infrastruktury na dálku.
                 </p>
                 <PragueRadarVisual />
               </SpotlightCard>
@@ -490,23 +490,23 @@ export default function App() {
             >
               <SpotlightCard className="h-full p-6 sm:p-7">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  <Layers className="h-4 w-4" style={{ color: 'var(--accent-1)' }} />
-                  <span>Nejmodernější stack</span>
+                  <Server className="h-4 w-4" style={{ color: 'var(--accent-1)' }} />
+                  <span>Technologický arzenál</span>
                 </div>
                 <h3 className="mt-2 text-xl font-bold tracking-tight text-zinc-950 dark:text-white">
-                  Technologie bez technologického dluhu
+                  Ověřené protokoly a bezpečnostní nástroje
                 </h3>
                 <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
-                  Stavím na aktuálních standardech ekosystému React 19, TypeScript a Tailwind CSS v4.
+                  Stavím na otevřených standardech i enterprise platformách bez zbytečných kompromisů.
                 </p>
                 <div className="mt-5 grid grid-cols-2 gap-2.5">
                   {[
-                    { name: 'React 19', sub: 'Modern UI' },
-                    { name: 'TypeScript', sub: 'Strict Types' },
-                    { name: 'Tailwind v4', sub: 'CSS Engine' },
-                    { name: 'Motion 12', sub: 'Spring UX' },
-                    { name: 'Vite 6', sub: 'Instant Build' },
-                    { name: 'GitHub CI/CD', sub: 'Auto Deploy' },
+                    { name: 'Routing & L2/L3', sub: 'BGP · OSPF · VLAN' },
+                    { name: 'NGFW & Perimetr', sub: 'Fortinet · MikroTik' },
+                    { name: 'VPN & Kryptografie', sub: 'WireGuard · IPsec · PKI' },
+                    { name: 'SOC & Detekce', sub: 'SIEM · Suricata · Wazuh' },
+                    { name: 'Hardening & OS', sub: 'Linux · nftables · CIS' },
+                    { name: 'Audit & NetDevOps', sub: 'Wireshark · Nmap · Ansible' },
                   ].map((tech) => (
                     <div
                       key={tech.name}
@@ -529,16 +529,16 @@ export default function App() {
             >
               <SpotlightCard className="h-full p-6 sm:p-7">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  <Sparkles className="h-4 w-4" style={{ color: 'var(--accent-1)' }} />
-                  <span>Motion &amp; výkon</span>
+                  <Activity className="h-4 w-4" style={{ color: 'var(--accent-1)' }} />
+                  <span>Aktivní ochrana &amp; propustnost</span>
                 </div>
                 <h3 className="mt-2 text-xl font-bold tracking-tight text-zinc-950 dark:text-white">
-                  Plynulost 120 FPS bez zbytečného balastu
+                  Čistý provoz na plné rychlosti linky
                 </h3>
                 <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
-                  Každá animace respektuje fyziku, GPU akceleraci i systémové nastavení sníženého pohybu.
+                  Hardwarově akcelerované směrování, QoS prioritizace kritických služeb a okamžitá filtrace anomálií.
                 </p>
-                <SpringPhysicsVisual />
+                <ThreatTelemetryVisual />
               </SpotlightCard>
             </motion.div>
           </div>
@@ -549,11 +549,13 @@ export default function App() {
           <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <span className="font-mono text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--accent-1)' }}>
-                02 / Portfolio
+                02 / Reference &amp; Řešení
               </span>
               <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-zinc-950 sm:text-4xl dark:text-white">
                 Vybrané{' '}
-                <span className="font-serif font-normal italic text-zinc-600 dark:text-zinc-300">projekty</span>
+                <span className="font-serif font-normal italic text-zinc-600 dark:text-zinc-300">
+                  projekty a nasazení
+                </span>
               </h2>
             </div>
 
@@ -647,12 +649,12 @@ export default function App() {
         <section id="proces" className="mt-28 scroll-mt-28 sm:mt-36">
           <div className="mb-10">
             <span className="font-mono text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--accent-1)' }}>
-              03 / Proces &amp; Zkušenosti
+              03 / Metodika &amp; Praxe
             </span>
             <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-zinc-950 sm:text-4xl dark:text-white">
-              Od prvního nápadu po{' '}
+              Od auditu topologie po{' '}
               <span className="font-serif font-normal italic text-zinc-600 dark:text-zinc-300">
-                dokonalé nasazení
+                nepřetržitý dohled
               </span>
             </h2>
           </div>
@@ -705,14 +707,14 @@ export default function App() {
             />
             <div className="relative z-10">
               <span className="font-mono text-xs uppercase tracking-[0.22em]" style={{ color: 'var(--accent-1)' }}>
-                04 / Pojďme tvořit
+                04 / Spojení
               </span>
               <h2 className="mx-auto mt-3 max-w-2xl text-balance text-3xl font-extrabold tracking-[-0.035em] text-zinc-950 sm:text-5xl dark:text-white">
-                Máš projekt, který si zaslouží{' '}
-                <span className="text-gradient-accent font-serif font-normal italic">špičkový vzhled</span>?
+                Potřebuješ zpevnit síť nebo{' '}
+                <span className="text-gradient-accent font-serif font-normal italic">zabezpečit infrastrukturu</span>?
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
-                Napiš mi e-mail nebo se podívej na můj GitHub. Rád proberu nový web, produktový design i technickou architekturu.
+                Ozvi se mi e-mailem nebo přes GitHub. Rád proberu návrh podnikové sítě, bezpečnostní audit, Zero Trust VPN i dlouhodobý dohled.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -763,7 +765,7 @@ export default function App() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 font-mono text-[11px]">
             <span className="inline-flex items-center gap-1.5">
-              <Code2 className="h-3.5 w-3.5" /> React 19 · Tailwind v4 · Motion
+              <Network className="h-3.5 w-3.5" /> Network Architecture · Cybersecurity · Zero Trust
             </span>
             <span>·</span>
             <button
@@ -796,7 +798,7 @@ export default function App() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="modal-project-title"
-              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl sm:p-8 dark:border-white/15 dark:bg-[#0b0b12]"
+              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl sm:p-8 dark:border-white/15 dark:bg-[#080b12]"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -869,7 +871,7 @@ export default function App() {
                       className="inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-xs font-semibold text-white"
                       style={{ background: 'linear-gradient(135deg, var(--accent-1), var(--accent-2))' }}
                     >
-                      <Github className="h-3.5 w-3.5" /> Zobrazit kód
+                      <Github className="h-3.5 w-3.5" /> Zobrazit repozitář
                     </a>
                   ) : (
                     <a
@@ -878,7 +880,7 @@ export default function App() {
                       className="inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-xs font-semibold text-white"
                       style={{ background: 'linear-gradient(135deg, var(--accent-1), var(--accent-2))' }}
                     >
-                      Poptat podobný projekt <ArrowRight className="h-3.5 w-3.5" />
+                      Konzultovat řešení <ArrowRight className="h-3.5 w-3.5" />
                     </a>
                   )}
                 </div>
@@ -907,7 +909,7 @@ export default function App() {
               role="dialog"
               aria-modal="true"
               aria-label="Příkazová paleta"
-              className="w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-200 bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/15 dark:bg-[#0d0d14]/95"
+              className="w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-200 bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/15 dark:bg-[#090d14]/95"
             >
               <div className="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-white/10">
                 <Search className="h-4 w-4 text-zinc-400" />
@@ -931,7 +933,7 @@ export default function App() {
                       chosen?.run();
                     }
                   }}
-                  placeholder="Vyhledat sekci, barvu nebo akci…"
+                  placeholder="Vyhledat sekci, barevný profil nebo akci…"
                   className="w-full bg-transparent text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none dark:text-white"
                 />
                 <kbd className="rounded border border-zinc-200 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 dark:border-white/15 dark:text-zinc-400">
