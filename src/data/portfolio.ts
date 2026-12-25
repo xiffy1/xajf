@@ -31,7 +31,7 @@ export const PROFILE = {
   location: 'Praha, Česká republika',
   coordinates: '50.0755° N, 14.4378° E',
   availability: 'Dostupný pro projekty a konzultace',
-  email: 'rostislav.hruby@email.cz',
+  email: 'rostislavhruby05@gmail.com',
   githubUrl: 'https://github.com/xiffy1',
   repoUrl: 'https://github.com/xiffy1/xajf',
   headlineLead: 'Navrhuji odolné sítě s důrazem na',
