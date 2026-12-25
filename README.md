@@ -1,39 +1,24 @@
-# Vítejte na webu xajf
+# Rostislav Hrubý — Osobní portfolio
 
-Tato stránka běží na **GitHub Pages** a slouží jako výchozí šablona, kterou si můžeš snadno upravit podle sebe.
+Minimalistické, moderní a extrémně rychlé osobní portfolio nasazené na **GitHub Pages**.
 
----
+- **Živý web:** https://xiffy1.github.io/xajf/
+- **Architektura:** Jeden statický dokument `index.html` + `.nojekyll` (0 externích závislostí, 0 externích fontů, okamžité vykreslení).
 
-## O projektu
+## Hlavní prvky rozhraní
 
-Sem můžeš napsat krátké představení — o čem stránka je, na čem zrovna pracuješ, nebo sem dát rozcestník na své projekty.
+- **Maximální výkon:** Jediný HTTP požadavek (~6 KB po kompresi), nulové blokující skripty i styly a nulový posun layoutu (CLS 0.00).
+- **Rychlá příkazová paleta (`Ctrl+K` / `⌘K`):** Okamžitá navigace a akce přímo z klávesnice.
+- **Tmavý a světlý režim (`T`):** Automatická detekce systémového motivu bez probliknutí a ruční přepínač.
+- **Přístupnost (WCAG AAA):** Sémantické HTML5, vysoký kontrast a plná ovladatelnost z klávesnice.
 
-- **Rychlá úprava obsahu:** hlavní text stránky je v souboru [`README.md`](./README.md).
-- **Změna názvu, popisu a vzhledu:** nastavení webu najdeš v souboru [`_config.yml`](./_config.yml).
+## Jak si obsah upravit podle sebe
 
----
+Veškerý obsah je přehledně označen komentáři `<!-- UPRAV: ... -->` přímo v souboru [`index.html`](./index.html):
 
-## Ukázka sekcí a prvků
+1. **Úvod a bio** — text představení, zaměření a stav dostupnosti.
+2. **Vybrané projekty** — názvy, popisy, roky, technologie a odkazy.
+3. **Zkušenosti a technologie** — časová osa a seznam dovedností.
+4. **Kontakt** — vlastní e-mailová adresa (`rostislav.hruby@email.cz` ve všech výskytech včetně `mailto:` a `data-copy`) a sociální odkazy.
 
-### 1. Odkazy a rozcestník
-
-- [Repozitář na GitHubu](https://github.com/xiffy1/xajf)
-- [Dokumentace GitHub Pages](https://docs.github.com/en/pages)
-- Další podstránku vytvoříš přidáním souboru např. `o-mne.md` a odkazem `[O mně](./o-mne.html)`.
-
-### 2. Tabulka
-
-| Položka | Stav | Poznámka |
-| :--- | :--- | :--- |
-| GitHub Pages | Aktivní | Publikováno z větve `main` |
-| Šablona vzhledu | `jekyll-theme-minimal` | Nastaveno v `_config.yml` |
-| Vlastní obsah | Připraveno k úpravě | Stačí přepsat `README.md` |
-
-### 3. Ukázka kódu a citace
-
-> Tip: Po každém uložení změn (**Commit changes**) na GitHubu se web během zhruba minuty automaticky přegeneruje.
-
-```bash
-# Pokud budeš chtít repozitář upravovat i lokálně přes Git:
-git clone https://github.com/xiffy1/xajf.git
-```
+Po uložení změn (**Commit changes**) do větve `main` se web na GitHub Pages automaticky aktualizuje během několika desítek sekund.
