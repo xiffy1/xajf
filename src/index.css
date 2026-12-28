@@ -1,114 +1,265 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@layer base {
+  :root,
+  :root[data-profile="sequoia"] {
+    color-scheme: dark;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-@theme {
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Newsreader", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --desktop-bg: #05070e;
+    --wallpaper-1: rgba(14, 165, 233, 0.20);
+    --wallpaper-2: rgba(99, 102, 241, 0.16);
+    --wallpaper-3: rgba(16, 185, 129, 0.14);
+
+    --menubar-bg: rgba(14, 17, 26, 0.72);
+    --window-bg: rgba(15, 19, 28, 0.76);
+    --titlebar-bg: rgba(24, 29, 41, 0.84);
+    --tabbar-bg: rgba(18, 22, 33, 0.76);
+    --tab-active-bg: rgba(34, 41, 58, 0.88);
+    --terminal-bg: rgba(9, 12, 19, 0.82);
+    --surface-card: rgba(255, 255, 255, 0.045);
+    --surface-card-hover: rgba(255, 255, 255, 0.08);
+    --surface-elevated: rgba(20, 25, 38, 0.92);
+    --dock-bg: rgba(22, 27, 40, 0.68);
+
+    --border-subtle: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --specular-top: rgba(255, 255, 255, 0.16);
+    --window-shadow: 0 36px 100px -24px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(255, 255, 255, 0.11);
+
+    --fg-primary: #f1f5f9;
+    --fg-secondary: #94a3b8;
+    --fg-muted: #64748b;
+
+    --term-prompt: #34d399;
+    --term-path: #38bdf8;
+    --term-accent: #0ea5e9;
+    --term-accent-soft: rgba(14, 165, 233, 0.16);
+    --term-emerald-soft: rgba(52, 211, 153, 0.14);
+    --term-warn: #fbbf24;
+    --term-danger: #fb7185;
+    --term-purple: #a78bfa;
+  }
+
+  :root[data-profile="light"] {
+    color-scheme: light;
+    --desktop-bg: #dde5f1;
+    --wallpaper-1: rgba(56, 189, 248, 0.28);
+    --wallpaper-2: rgba(129, 140, 248, 0.20);
+    --wallpaper-3: rgba(52, 211, 153, 0.20);
+
+    --menubar-bg: rgba(246, 248, 252, 0.78);
+    --window-bg: rgba(255, 255, 255, 0.80);
+    --titlebar-bg: rgba(239, 243, 249, 0.90);
+    --tabbar-bg: rgba(232, 237, 245, 0.82);
+    --tab-active-bg: rgba(255, 255, 255, 0.96);
+    --terminal-bg: rgba(250, 252, 255, 0.92);
+    --surface-card: rgba(15, 23, 42, 0.04);
+    --surface-card-hover: rgba(15, 23, 42, 0.075);
+    --surface-elevated: rgba(255, 255, 255, 0.95);
+    --dock-bg: rgba(248, 250, 253, 0.78);
+
+    --border-subtle: rgba(15, 23, 42, 0.11);
+    --border-strong: rgba(15, 23, 42, 0.20);
+    --specular-top: rgba(255, 255, 255, 0.85);
+    --window-shadow: 0 32px 90px -22px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.11);
+
+    --fg-primary: #0f172a;
+    --fg-secondary: #334155;
+    --fg-muted: #475569;
+
+    --term-prompt: #047857;
+    --term-path: #0369a1;
+    --term-accent: #0284c7;
+    --term-accent-soft: rgba(2, 132, 199, 0.12);
+    --term-emerald-soft: rgba(4, 120, 87, 0.11);
+    --term-warn: #b45309;
+    --term-danger: #be123c;
+    --term-purple: #6d28d9;
+  }
+
+  :root[data-profile="homebrew"] {
+    color-scheme: dark;
+    --desktop-bg: #030805;
+    --wallpaper-1: rgba(34, 197, 94, 0.18);
+    --wallpaper-2: rgba(20, 184, 166, 0.12);
+    --wallpaper-3: rgba(16, 185, 129, 0.14);
+
+    --menubar-bg: rgba(7, 15, 10, 0.78);
+    --window-bg: rgba(7, 14, 10, 0.84);
+    --titlebar-bg: rgba(13, 24, 17, 0.90);
+    --tabbar-bg: rgba(9, 18, 12, 0.84);
+    --tab-active-bg: rgba(20, 38, 27, 0.92);
+    --terminal-bg: rgba(4, 10, 6, 0.90);
+    --surface-card: rgba(34, 197, 94, 0.06);
+    --surface-card-hover: rgba(34, 197, 94, 0.11);
+    --surface-elevated: rgba(9, 20, 13, 0.96);
+    --dock-bg: rgba(10, 22, 14, 0.76);
+
+    --border-subtle: rgba(74, 222, 128, 0.16);
+    --border-strong: rgba(74, 222, 128, 0.28);
+    --specular-top: rgba(134, 239, 172, 0.18);
+    --window-shadow: 0 36px 100px -24px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(74, 222, 128, 0.18);
+
+    --fg-primary: #dcfce7;
+    --fg-secondary: #86efac;
+    --fg-muted: #4ade80;
+
+    --term-prompt: #4ade80;
+    --term-path: #2dd4bf;
+    --term-accent: #22c55e;
+    --term-accent-soft: rgba(34, 197, 94, 0.16);
+    --term-emerald-soft: rgba(74, 222, 128, 0.14);
+    --term-warn: #facc15;
+    --term-danger: #fb7185;
+    --term-purple: #67e8f9;
+  }
+
+  :root[data-profile="oceanic"] {
+    color-scheme: dark;
+    --desktop-bg: #040917;
+    --wallpaper-1: rgba(56, 189, 248, 0.22);
+    --wallpaper-2: rgba(59, 130, 246, 0.18);
+    --wallpaper-3: rgba(139, 92, 246, 0.15);
+
+    --menubar-bg: rgba(8, 15, 30, 0.76);
+    --window-bg: rgba(9, 17, 34, 0.80);
+    --titlebar-bg: rgba(15, 27, 52, 0.86);
+    --tabbar-bg: rgba(11, 21, 41, 0.80);
+    --tab-active-bg: rgba(24, 42, 78, 0.90);
+    --terminal-bg: rgba(6, 12, 25, 0.86);
+    --surface-card: rgba(56, 189, 248, 0.06);
+    --surface-card-hover: rgba(56, 189, 248, 0.11);
+    --surface-elevated: rgba(11, 22, 44, 0.95);
+    --dock-bg: rgba(13, 25, 48, 0.74);
+
+    --border-subtle: rgba(125, 211, 252, 0.14);
+    --border-strong: rgba(125, 211, 252, 0.26);
+    --specular-top: rgba(186, 230, 253, 0.18);
+    --window-shadow: 0 36px 100px -24px rgba(2, 6, 23, 0.88), 0 0 0 1px rgba(125, 211, 252, 0.16);
+
+    --fg-primary: #e0f2fe;
+    --fg-secondary: #93c5fd;
+    --fg-muted: #60a5fa;
+
+    --term-prompt: #38bdf8;
+    --term-path: #818cf8;
+    --term-accent: #38bdf8;
+    --term-accent-soft: rgba(56, 189, 248, 0.16);
+    --term-emerald-soft: rgba(52, 211, 153, 0.14);
+    --term-warn: #fbbf24;
+    --term-danger: #f472b6;
+    --term-purple: #c084fc;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--desktop-bg);
+    color: var(--fg-primary);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+  }
 }
 
-:root {
-  --accent-1: #6366f1;
-  --accent-2: #a855f7;
-  --accent-3: #38bdf8;
-  --accent-glow: rgba(99, 102, 241, 0.22);
-  --accent-soft: rgba(99, 102, 241, 0.12);
-}
-
-:root[data-accent="cyan"] {
-  --accent-1: #06b6d4;
-  --accent-2: #3b82f6;
-  --accent-3: #2dd4bf;
-  --accent-glow: rgba(6, 182, 212, 0.22);
-  --accent-soft: rgba(6, 182, 212, 0.12);
-}
-
-:root[data-accent="emerald"] {
-  --accent-1: #10b981;
-  --accent-2: #14b8a6;
-  --accent-3: #84cc16;
-  --accent-glow: rgba(16, 185, 129, 0.22);
-  --accent-soft: rgba(16, 185, 129, 0.12);
-}
-
-:root[data-accent="amber"] {
-  --accent-1: #f59e0b;
-  --accent-2: #f97316;
-  --accent-3: #fb7185;
-  --accent-glow: rgba(245, 158, 11, 0.22);
-  --accent-soft: rgba(245, 158, 11, 0.12);
-}
-
-html {
-  scroll-behavior: smooth;
-  font-family: var(--font-sans);
-}
-
-body {
-  background-color: #f6f7fb;
-  color: #09090b;
-  overflow-x: hidden;
-  transition: background-color 300ms ease, color 300ms ease;
-}
-
-.dark body {
-  background-color: #050508;
-  color: #f8fafc;
-}
-
-.bg-arch-grid {
-  background-size: 52px 52px;
+/* Apple Sequoia ambient mesh wallpaper */
+.macos-wallpaper {
+  background-color: var(--desktop-bg);
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.055) 1px, transparent 1px);
-  mask-image: radial-gradient(ellipse 85% 60% at 50% 0%, #000 32%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 60% at 50% 0%, #000 32%, transparent 100%);
+    radial-gradient(64% 54% at 14% 12%, var(--wallpaper-1), transparent 70%),
+    radial-gradient(56% 50% at 86% 18%, var(--wallpaper-2), transparent 68%),
+    radial-gradient(60% 56% at 52% 92%, var(--wallpaper-3), transparent 72%);
+  background-attachment: fixed;
 }
 
-.dark .bg-arch-grid {
+.macos-glass {
+  background: var(--window-bg);
+  backdrop-filter: blur(40px) saturate(185%);
+  -webkit-backdrop-filter: blur(40px) saturate(185%);
+  box-shadow: var(--window-shadow), inset 0 1px 0 var(--specular-top);
+}
+
+.macos-menubar {
+  background: var(--menubar-bg);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.macos-dock {
+  background: var(--dock-bg);
+  backdrop-filter: blur(36px) saturate(190%);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--specular-top);
+}
+
+.terminal-grid-bg {
+  background-color: var(--terminal-bg);
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: -1px -1px;
 }
 
-.noise-overlay {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+.terminal-surface {
+  background: var(--terminal-bg);
 }
 
-.text-gradient-accent {
-  background: linear-gradient(125deg, var(--accent-1) 0%, var(--accent-2) 52%, var(--accent-3) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.terminal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
-@keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+.terminal-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
 
-.animate-marquee {
-  animation: marquee 30s linear infinite;
+.terminal-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
+.terminal-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
 }
 
-@keyframes aurora-float {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(24px, -18px, 0) scale(1.06); }
+.no-scrollbar {
+  scrollbar-width: none;
 }
 
-.animate-aurora {
-  animation: aurora-float 14s ease-in-out infinite;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes rh-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: rh-blink 1.05s step-end infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .animate-marquee,
-  .animate-aurora {
-    animation: none !important;
+  .cursor-blink {
+    animation: none;
   }
 }
