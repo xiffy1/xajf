@@ -1,535 +1,1181 @@
-import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
-import { motion, useMotionTemplate, useMotionValue } from 'motion/react';
-import { Activity, Check, Lock, ShieldCheck, Terminal } from 'lucide-react';
-import { ACCENTS, type AccentId, type ProjectItem } from '../data/portfolio';
+import { useEffect, useState } from 'react';
+import {
+  Activity,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Cpu,
+  ExternalLink,
+  FolderCode,
+  Globe,
+  Lock,
+  Mail,
+  Network,
+  Radio,
+  Send,
+  Server,
+  Shield,
+  ShieldCheck,
+  Terminal,
+  Workflow,
+} from 'lucide-react';
+import {
+  EXPERIENCE,
+  PROCESS_STEPS,
+  PROFILE,
+  PROJECTS,
+  SKILL_DOMAINS,
+  TOPOLOGY_NODES,
+  type ConfigLine,
+  type ProjectItem,
+  type TabId,
+} from '../data/portfolio';
 
-interface SpotlightCardProps {
-  children: ReactNode;
-  className?: string;
-  onClick?: () => void;
+function lineColor(kind: ConfigLine['kind']): string {
+  switch (kind) {
+    case 'ok':
+      return 'text-[var(--term-prompt)]';
+    case 'drop':
+      return 'text-[var(--term-danger)]';
+    case 'cmd':
+      return 'text-[var(--term-path)]';
+    case 'key':
+      return 'text-[var(--fg-primary)]';
+    case 'comment':
+      return 'text-[var(--fg-muted)]';
+    default:
+      return 'text-[var(--fg-secondary)]';
+  }
 }
 
-export function SpotlightCard({ children, className = '', onClick }: SpotlightCardProps) {
-  const mouseX = useMotionValue(-300);
-  const mouseY = useMotionValue(-300);
+/* ==========================================================================
+   TAB 2: Apple Network Utility & Interactive Zero Trust Topology
+   ========================================================================== */
+export function TopologyUtilityView({
+  onRunCommand,
+}: {
+  onRunCommand: (cmd: string) => void;
+}) {
+  const [selectedId, setSelectedId] = useState<string>(TOPOLOGY_NODES[1].id);
+  const [mtlsEnabled, setMtlsEnabled] = useState(true);
+  const [idsEnabled, setIdsEnabled] = useState(true);
+  const [ddosEnabled, setDdosEnabled] = useState(true);
 
-  function handleMouseMove(e: MouseEvent<HTMLDivElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set(e.clientX - rect.left);
-    mouseY.set(e.clientY - rect.top);
-  }
+  const selectedNode =
+    TOPOLOGY_NODES.find((node) => node.id === selectedId) ?? TOPOLOGY_NODES[0];
 
-  function handleMouseLeave() {
-    mouseX.set(-300);
-    mouseY.set(-300);
-  }
+  const perimeterNodes = TOPOLOGY_NODES.filter((n) => n.tier === 'perimeter');
+  const coreNodes = TOPOLOGY_NODES.filter((n) => n.tier === 'core');
+  const segmentNodes = TOPOLOGY_NODES.filter((n) => n.tier === 'segments');
 
-  const spotlight = useMotionTemplate`radial-gradient(380px circle at ${mouseX}px ${mouseY}px, var(--accent-glow), transparent 72%)`;
+  const protectionScore =
+    70 + (mtlsEnabled ? 10 : 0) + (idsEnabled ? 10 : 0) + (ddosEnabled ? 10 : 0);
 
   return (
-    <div
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      onClick={onClick}
-      className={`group relative overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/80 shadow-[0_12px_40px_-16px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-colors duration-300 hover:border-zinc-300 dark:border-white/[0.09] dark:bg-white/[0.03] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_20px_50px_-24px_rgba(0,0,0,0.85)] dark:hover:border-white/[0.18] ${className}`}
-    >
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{ background: spotlight }}
-      />
-      <div className="relative z-10 h-full">{children}</div>
-    </div>
-  );
-}
-
-interface NetSecConsoleProps {
-  accent: AccentId;
-  onChangeAccent: (id: AccentId) => void;
-}
-
-export function InteractiveNetSecConsole({ accent, onChangeAccent }: NetSecConsoleProps) {
-  const [activeTab, setActiveTab] = useState<'firewall' | 'topology' | 'rules'>('firewall');
-  const [zeroTrust, setZeroTrust] = useState(true);
-  const [idsActive, setIdsActive] = useState(true);
-
-  return (
-    <div className="mt-5 overflow-hidden rounded-2xl border border-zinc-200/90 bg-zinc-50/90 shadow-inner dark:border-white/10 dark:bg-[#070a10]/95">
-      <div className="flex items-center justify-between border-b border-zinc-200/80 px-3.5 py-2.5 dark:border-white/[0.08]">
-        <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
-        </div>
-        <div className="flex items-center gap-1 rounded-full bg-zinc-200/70 p-0.5 text-[11px] font-medium dark:bg-white/[0.06]">
-          {(['firewall', 'topology', 'rules'] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setActiveTab(tab)}
-              className={`relative rounded-full px-2.5 py-1 transition-colors ${
-                activeTab === tab
-                  ? 'text-zinc-950 dark:text-white'
-                  : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
-              }`}
+    <div className="flex h-full flex-col gap-5 p-4 sm:p-6">
+      {/* Apple Network Utility Top Telemetry Strip */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 lg:col-span-7"
+          style={{
+            background: 'var(--surface-card)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className="flex h-10 w-10 items-center justify-center rounded-xl border"
+              style={{
+                background: 'var(--term-accent-soft)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--term-path)',
+              }}
             >
-              {activeTab === tab && (
-                <motion.span
-                  layoutId="bento-tab"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-full bg-white shadow-sm dark:bg-white/15"
-                />
-              )}
-              <span className="relative z-10">
-                {tab === 'firewall' ? 'Firewall' : tab === 'topology' ? 'Topologie' : 'Pravidla'}
+              <Network className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xs font-medium tracking-wider uppercase text-[var(--fg-muted)]">
+                Network Utility · Live Topologie
+              </p>
+              <h2 className="text-sm font-semibold text-[var(--fg-primary)] sm:text-base">
+                Zero Trust Enterprise Architecture · Praha
+              </h2>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1"
+              style={{
+                background: 'var(--term-emerald-soft)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--term-prompt)',
+              }}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />
+              Ochrana {protectionScore} %
+            </span>
+            <span
+              className="rounded-full border px-2.5 py-1 text-[var(--fg-secondary)]"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
+              24+ VLAN
+            </span>
+            <span
+              className="rounded-full border px-2.5 py-1 text-[var(--fg-secondary)]"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
+              99.99 % SLA
+            </span>
+          </div>
+        </div>
+
+        {/* Authentic macOS Capsule Switches */}
+        <div
+          className="grid grid-cols-3 gap-2 rounded-2xl border p-2.5 lg:col-span-5"
+          style={{
+            background: 'var(--surface-card)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          {[
+            {
+              id: 'mtls',
+              label: 'Zero Trust mTLS',
+              short: 'mTLS',
+              checked: mtlsEnabled,
+              toggle: () => setMtlsEnabled((v) => !v),
+            },
+            {
+              id: 'ids',
+              label: 'Suricata IDS/IPS',
+              short: 'IDS/IPS',
+              checked: idsEnabled,
+              toggle: () => setIdsEnabled((v) => !v),
+            },
+            {
+              id: 'ddos',
+              label: 'DDoS Scrubbing',
+              short: 'DDoS',
+              checked: ddosEnabled,
+              toggle: () => setDdosEnabled((v) => !v),
+            },
+          ].map((sw) => (
+            <button
+              key={sw.id}
+              type="button"
+              role="switch"
+              aria-checked={sw.checked}
+              onClick={sw.toggle}
+              className="flex flex-col items-start justify-between gap-2 rounded-xl border px-3 py-2 text-left transition hover:bg-[var(--surface-card-hover)]"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
+              <div className="flex w-full items-center justify-between gap-1">
+                <span className="font-mono text-[11px] font-semibold text-[var(--fg-primary)]">
+                  {sw.short}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors"
+                  style={{
+                    background: sw.checked
+                      ? 'var(--term-prompt)'
+                      : 'var(--border-strong)',
+                  }}
+                >
+                  <span
+                    className={`h-3 w-3 rounded-full bg-white shadow transition-transform ${
+                      sw.checked ? 'translate-x-3' : 'translate-x-0'
+                    }`}
+                  />
+                </span>
+              </div>
+              <span className="text-[11px] text-[var(--fg-muted)]">
+                {sw.checked ? 'Aktivní' : 'Bypass'}
               </span>
             </button>
           ))}
         </div>
-        <span className="font-mono text-[10px] text-zinc-400">secops.sh</span>
       </div>
 
-      <div className="p-4">
-        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Barevný profil konzole
-          </span>
-          <div className="flex items-center gap-2">
-            {ACCENTS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-label={`Přepnout akcent na ${item.label}`}
-                onClick={() => onChangeAccent(item.id)}
-                className={`relative flex h-6 w-6 items-center justify-center rounded-full transition-transform hover:scale-110 ${
-                  accent === item.id
-                    ? 'ring-2 ring-zinc-900 ring-offset-2 ring-offset-zinc-50 dark:ring-white dark:ring-offset-[#070a10]'
-                    : ''
-                }`}
-                style={{ background: item.swatch }}
-              >
-                {accent === item.id && <Check className="h-3 w-3 text-white drop-shadow" />}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {activeTab === 'firewall' && (
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            <div
-              className={`rounded-xl border p-3 transition-all duration-300 ${
-                zeroTrust
-                  ? 'border-white/15 bg-gradient-to-br from-[var(--accent-soft)] to-transparent shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14)]'
-                  : 'border-zinc-200 bg-white dark:border-white/5 dark:bg-white/[0.02]'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-zinc-900 dark:text-white">Zero Trust &amp; mTLS</span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={zeroTrust}
-                  aria-label="Přepnout Zero Trust mTLS"
-                  onClick={() => setZeroTrust((v) => !v)}
-                  className="relative h-5 w-9 rounded-full transition-colors"
-                  style={{ backgroundColor: zeroTrust ? 'var(--accent-1)' : 'rgba(113,113,122,0.35)' }}
-                >
-                  <motion.span
-                    layout
-                    transition={{ type: 'spring', stiffness: 520, damping: 30 }}
-                    className={`block h-3.5 w-3.5 rounded-full bg-white shadow ${zeroTrust ? 'ml-[18px]' : 'ml-[3px]'}`}
-                  />
-                </button>
-              </div>
-              <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
-                {zeroTrust ? 'AES-256-GCM · WireGuard vynuceno' : 'Standardní perimetrový režim'}
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-zinc-200/80 bg-white/80 p-3 dark:border-white/10 dark:bg-white/[0.03]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-zinc-900 dark:text-white">IDS / IPS Inspekce</span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={idsActive}
-                  aria-label="Přepnout IDS/IPS inspekci"
-                  onClick={() => setIdsActive((v) => !v)}
-                  className="relative h-5 w-9 rounded-full transition-colors"
-                  style={{ backgroundColor: idsActive ? 'var(--accent-2)' : 'rgba(113,113,122,0.35)' }}
-                >
-                  <motion.span
-                    layout
-                    transition={{ type: 'spring', stiffness: 520, damping: 30 }}
-                    className={`block h-3.5 w-3.5 rounded-full bg-white shadow ${idsActive ? 'ml-[18px]' : 'ml-[3px]'}`}
-                  />
-                </button>
-              </div>
-              <div className="mt-2 flex items-center gap-1.5">
-                <motion.span
-                  animate={{ scale: idsActive ? [1, 1.06, 1] : 1 }}
-                  transition={{ duration: 1.9, repeat: Infinity }}
-                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white"
-                  style={{ background: 'linear-gradient(135deg, var(--accent-1), var(--accent-2))' }}
-                >
-                  <ShieldCheck className="h-2.5 w-2.5" /> {idsActive ? 'Štít aktivní' : 'Pozastaveno'}
-                </motion.span>
-                <span className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
-                  {idsActive ? 'L3–L7 · 0 průniků' : 'pouze audit'}
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'topology' && (
-          <div className="rounded-xl border border-zinc-200/80 bg-white/80 p-3.5 dark:border-white/10 dark:bg-white/[0.03]">
-            <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
-              <span>ENCRYPTED PACKET FLOW</span>
-              <span className="text-emerald-500">BGP + WireGuard UP</span>
-            </div>
-            <div className="grid grid-cols-3 items-center gap-2 text-center font-mono text-[10px]">
-              <div className="rounded-lg border border-zinc-200 bg-zinc-100/80 px-2 py-2 text-zinc-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300">
-                WAN Edge
-              </div>
-              <div
-                className="rounded-lg px-2 py-2 font-semibold text-white shadow-md"
-                style={{ background: 'linear-gradient(135deg, var(--accent-1), var(--accent-2))' }}
-              >
-                NGFW HA
-              </div>
-              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-2 text-emerald-700 dark:text-emerald-300">
-                VLAN 10/20/99
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'rules' && (
-          <div className="rounded-xl border border-zinc-200/80 bg-zinc-950 p-3 font-mono text-[11px] leading-relaxed text-zinc-300 dark:border-white/10">
-            <div>
-              <span className="text-zinc-500">chain</span>{' '}
-              <span style={{ color: 'var(--accent-1)' }}>forward</span> {'{ policy drop; }'}
-            </div>
-            <div>
-              <span className="text-emerald-400">accept</span> ct state established,related
-            </div>
-            <div>
-              <span className="text-emerald-400">accept</span> iif &quot;wg0&quot; tcp dport {'{ 443, 22 }'}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-export function PragueRadarVisual() {
-  const [time, setTime] = useState('');
-
-  useEffect(() => {
-    const update = () => {
-      try {
-        const formatted = new Intl.DateTimeFormat('cs-CZ', {
-          timeZone: 'Europe/Prague',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        }).format(new Date());
-        setTime(formatted);
-      } catch {
-        setTime('12:00:00');
-      }
-    };
-    update();
-    const id = window.setInterval(update, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  return (
-    <div className="relative mt-4 flex h-44 flex-col items-center justify-center overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-50/90 dark:border-white/[0.08] dark:bg-[#070a10]">
-      <div className="absolute left-3.5 top-2.5 font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
-        NOC / SOC NODE
-      </div>
-      <div className="absolute right-3.5 top-2.5 font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
-        UPTIME 99.99%
-      </div>
-      <svg
-        viewBox="0 0 320 180"
-        className="absolute inset-0 h-full w-full opacity-75"
-        aria-hidden="true"
-      >
-        <defs>
-          <radialGradient id="radar-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="var(--accent-1)" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="var(--accent-1)" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cx="160" cy="94" r="76" fill="url(#radar-glow)" />
-        <circle cx="160" cy="94" r="28" fill="none" stroke="currentColor" strokeOpacity="0.14" strokeDasharray="3 3" />
-        <circle cx="160" cy="94" r="54" fill="none" stroke="currentColor" strokeOpacity="0.12" />
-        <circle cx="160" cy="94" r="80" fill="none" stroke="currentColor" strokeOpacity="0.08" />
-        <line x1="20" y1="94" x2="300" y2="94" stroke="currentColor" strokeOpacity="0.07" />
-        <line x1="160" y1="14" x2="160" y2="174" stroke="currentColor" strokeOpacity="0.07" />
-      </svg>
-
-      <div className="relative z-10 mt-3 flex flex-col items-center">
-        <span className="relative flex h-4 w-4 items-center justify-center">
-          <span
-            className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60"
-            style={{ backgroundColor: 'var(--accent-1)' }}
-          />
-          <span
-            className="relative inline-flex h-2.5 w-2.5 rounded-full shadow-[0_0_16px_var(--accent-1)]"
-            style={{ backgroundColor: 'var(--accent-1)' }}
-          />
-        </span>
-        <div className="mt-3 rounded-full border border-zinc-200 bg-white/90 px-3 py-1 font-mono text-xs font-semibold tabular-nums text-zinc-900 shadow-sm backdrop-blur dark:border-white/15 dark:bg-zinc-950/80 dark:text-white">
-          PRG · {time || '--:--:--'} CET
-        </div>
-        <span className="mt-1.5 font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
-          50.0755° N · 14.4378° E
-        </span>
-      </div>
-    </div>
-  );
-}
-
-export function ThreatTelemetryVisual() {
-  return (
-    <div className="relative mt-5 overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-50/90 p-4 dark:border-white/[0.08] dark:bg-[#070a10]">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-        <span className="inline-flex items-center gap-1.5">
-          <Activity className="h-3.5 w-3.5" style={{ color: 'var(--accent-1)' }} />
-          L3–L7 Inspekce · 10 Gbps Line-Rate
-        </span>
-        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-          ZERO TRUST ACTIVE
-        </span>
-      </div>
-      <svg viewBox="0 0 420 96" className="h-24 w-full" aria-hidden="true">
-        <defs>
-          <linearGradient id="wave-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="var(--accent-1)" />
-            <stop offset="55%" stopColor="var(--accent-2)" />
-            <stop offset="100%" stopColor="var(--accent-3)" />
-          </linearGradient>
-          <linearGradient id="wave-fill" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="var(--accent-1)" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="var(--accent-1)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M 8 74 C 54 72, 74 22, 128 26 C 180 30, 202 58, 252 40 C 296 24, 336 32, 412 24 L 412 94 L 8 94 Z"
-          fill="url(#wave-fill)"
-        />
-        <motion.path
-          d="M 8 74 C 54 72, 74 22, 128 26 C 180 30, 202 58, 252 40 C 296 24, 336 32, 412 24"
-          fill="none"
-          stroke="url(#wave-stroke)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          initial={{ pathLength: 0.25, opacity: 0.7 }}
-          whileInView={{ pathLength: 1, opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-        />
-        <circle cx="128" cy="26" r="4" fill="var(--accent-1)" />
-        <circle cx="252" cy="40" r="4" fill="var(--accent-2)" />
-        <circle cx="412" cy="24" r="4" fill="var(--accent-3)" />
-      </svg>
-    </div>
-  );
-}
-
-export function ProjectMockup({ type }: { type: ProjectItem['mockupType'] }) {
-  if (type === 'ztna') {
-    return (
-      <div className="relative h-56 w-full overflow-hidden rounded-2xl border border-white/10 bg-[#060910] p-4 shadow-inner">
+      {/* Main Split: Topology Graph + Apple Inspector */}
+      <div className="grid flex-1 grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Interactive Tiered Network Diagram */}
         <div
-          className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full opacity-30 blur-3xl"
-          style={{ background: 'linear-gradient(135deg, var(--accent-1), var(--accent-2))' }}
-        />
-        <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-          <div className="flex items-center gap-1.5 font-mono text-[10px] text-cyan-300">
-            <Lock className="h-3 w-3" />
-            <span>ztna-mesh.conf</span>
-          </div>
-          <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
-            mTLS Verified
-          </span>
-        </div>
-        <div className="mt-3.5 grid grid-cols-12 gap-2.5">
-          <div className="col-span-5 flex flex-col justify-between rounded-xl border border-white/10 bg-white/[0.04] p-2.5">
-            <div className="font-mono text-[10px] text-zinc-400">PERIMETR HA</div>
-            <div
-              className="mt-2 rounded-lg px-2.5 py-2 text-center font-mono text-[11px] font-semibold text-white"
-              style={{ background: 'linear-gradient(135deg, var(--accent-1), var(--accent-2))' }}
-            >
-              NGFW Cluster
-            </div>
-            <div className="mt-2 font-mono text-[10px] text-emerald-400">● Active-Passive</div>
-          </div>
-          <div className="col-span-7 space-y-1.5">
-            {[
-              { vlan: 'VLAN 10', name: 'Core Servers', badge: 'DMZ' },
-              { vlan: 'VLAN 20', name: 'Zero Trust Clients', badge: '802.1X' },
-              { vlan: 'VLAN 99', name: 'Out-of-Band Mgmt', badge: 'WG VPN' },
-            ].map((seg) => (
-              <div
-                key={seg.vlan}
-                className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono text-[10px]"
-              >
-                <span className="text-zinc-200">
-                  <span style={{ color: 'var(--accent-1)' }}>{seg.vlan}</span> · {seg.name}
-                </span>
-                <span className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] text-zinc-300">{seg.badge}</span>
-              </div>
-            ))}
-          </div>
-          <div className="col-span-12 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[10px] text-zinc-400">
-            <span>24 segmentů · BGP / OSPF failover</span>
-            <span className="text-sky-300">99.99 % SLA</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === 'siem') {
-    return (
-      <div className="relative h-56 w-full overflow-hidden rounded-2xl border border-white/10 bg-[#060a10] p-4 shadow-inner">
-        <div className="pointer-events-none absolute -left-8 bottom-0 h-36 w-36 rounded-full bg-cyan-500/20 blur-3xl" />
-        <div className="flex items-center justify-between">
+          className="terminal-grid-bg flex flex-col justify-between gap-4 rounded-2xl border p-4 sm:p-5 lg:col-span-7"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          {/* Tier 1: Perimeter */}
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">SIEM Live Telemetry</div>
-            <div className="mt-0.5 flex items-baseline gap-2">
-              <span className="text-xl font-bold tabular-nums text-white">52.4k EPS</span>
-              <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-400">
-                100% MITIGATED
+            <div className="mb-2.5 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[var(--fg-muted)]">
+              <span>01 / Perimetr &amp; Upstream</span>
+              <span className="text-[var(--term-prompt)]">
+                {ddosEnabled ? 'DDoS Scrubbing ON' : 'DDoS Monitor Only'}
               </span>
             </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {perimeterNodes.map((node) => {
+                const active = node.id === selectedNode.id;
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    onClick={() => setSelectedId(node.id)}
+                    className="group flex flex-col gap-1.5 rounded-xl border p-3.5 text-left transition"
+                    style={{
+                      background: active
+                        ? 'var(--term-accent-soft)'
+                        : 'var(--surface-elevated)',
+                      borderColor: active
+                        ? 'var(--term-path)'
+                        : 'var(--border-subtle)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--fg-primary)]">
+                        {node.id === 'wan-bgp' ? (
+                          <Globe className="h-3.5 w-3.5 text-[var(--term-path)]" />
+                        ) : (
+                          <Shield className="h-3.5 w-3.5 text-[var(--term-prompt)]" />
+                        )}
+                        {node.shortLabel}
+                      </span>
+                      <span className="font-mono text-[10px] text-[var(--term-prompt)]">
+                        {node.latency}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--fg-secondary)]">{node.name}</p>
+                    <p className="font-mono text-[11px] text-[var(--fg-muted)]">
+                      {node.cidr}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[10px] text-cyan-300">
-            Suricata IPS
+
+          {/* Link Connector */}
+          <div className="flex items-center justify-center gap-2 font-mono text-[11px] text-[var(--fg-muted)]">
+            <span className="h-px flex-1 bg-[var(--border-subtle)]" />
+            <span
+              className="rounded-full border px-2.5 py-0.5 text-[10px]"
+              style={{
+                borderColor: 'var(--border-subtle)',
+                background: 'var(--surface-elevated)',
+                color: mtlsEnabled ? 'var(--term-prompt)' : 'var(--term-warn)',
+              }}
+            >
+              {mtlsEnabled
+                ? 'TLS 1.3 mTLS · L3–L7 Stateful Inspection'
+                : 'Varování: mTLS dočasně pozastaveno'}
+            </span>
+            <span className="h-px flex-1 bg-[var(--border-subtle)]" />
+          </div>
+
+          {/* Tier 2: Core Fabric */}
+          <div>
+            <div className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-[var(--fg-muted)]">
+              02 / Core L3 Switching &amp; Routing Fabric
+            </div>
+            {coreNodes.map((node) => {
+              const active = node.id === selectedNode.id;
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  onClick={() => setSelectedId(node.id)}
+                  className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition"
+                  style={{
+                    background: active
+                      ? 'var(--term-accent-soft)'
+                      : 'var(--surface-elevated)',
+                    borderColor: active
+                      ? 'var(--term-path)'
+                      : 'var(--border-subtle)',
+                  }}
+                >
+                  <div className="flex items-center gap-3">
+                    <Server className="h-4 w-4 text-[var(--term-path)]" />
+                    <div>
+                      <p className="font-mono text-xs font-semibold text-[var(--fg-primary)]">
+                        {node.name}
+                      </p>
+                      <p className="font-mono text-[11px] text-[var(--fg-muted)]">
+                        {node.cidr} · {node.throughput}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="rounded-md border border-[var(--border-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--term-prompt)]">
+                    {node.status}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Tier 3: Segmented VLAN Zones */}
+          <div>
+            <div className="mb-2.5 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[var(--fg-muted)]">
+              <span>03 / Izolované bezpečnostní zóny</span>
+              <span>{idsEnabled ? 'Suricata IPS Inline' : 'IDS Passive'}</span>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {segmentNodes.map((node) => {
+                const active = node.id === selectedNode.id;
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    onClick={() => setSelectedId(node.id)}
+                    className="flex flex-col gap-1.5 rounded-xl border p-3 text-left transition"
+                    style={{
+                      background: active
+                        ? 'var(--term-accent-soft)'
+                        : 'var(--surface-elevated)',
+                      borderColor: active
+                        ? 'var(--term-path)'
+                        : 'var(--border-subtle)',
+                    }}
+                  >
+                    <span className="font-mono text-[11px] font-semibold text-[var(--term-path)]">
+                      {node.shortLabel}
+                    </span>
+                    <span className="text-xs font-medium text-[var(--fg-primary)]">
+                      {node.name.split('—')[1]?.trim() ?? node.name}
+                    </span>
+                    <span className="font-mono text-[10px] text-[var(--fg-muted)]">
+                      {node.status}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
-        <svg viewBox="0 0 340 82" className="mt-2 h-20 w-full" aria-hidden="true">
-          <defs>
-            <linearGradient id="siem-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M 4 68 Q 42 58, 72 48 T 142 40 T 212 18 T 278 28 T 336 10 L 336 80 L 4 80 Z"
-            fill="url(#siem-area)"
-          />
-          <path
-            d="M 4 68 Q 42 58, 72 48 T 142 40 T 212 18 T 278 28 T 336 10"
-            fill="none"
-            stroke="#06b6d4"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <circle cx="212" cy="18" r="3.5" fill="#fff" stroke="#06b6d4" strokeWidth="2" />
-          <circle cx="336" cy="10" r="4" fill="#06b6d4" />
-        </svg>
-        <div className="mt-2 space-y-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 font-mono text-[10px]">
-          <div className="flex justify-between text-zinc-300">
-            <span>
-              <span className="text-emerald-400">[PASS]</span> TLS 1.3 mTLS handshake · core-gw
-            </span>
-            <span className="text-zinc-500">0.4ms</span>
+
+        {/* Right Side: macOS Inspector Sidebar */}
+        <div
+          className="flex flex-col justify-between gap-4 rounded-2xl border p-5 lg:col-span-5"
+          style={{
+            background: 'var(--surface-card)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--term-path)]">
+                  Node Inspector
+                </p>
+                <h3 className="mt-1 text-base font-semibold text-[var(--fg-primary)]">
+                  {selectedNode.name}
+                </h3>
+              </div>
+              <span
+                className="shrink-0 rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold"
+                style={{
+                  background: 'var(--term-emerald-soft)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--term-prompt)',
+                }}
+              >
+                {selectedNode.status}
+              </span>
+            </div>
+
+            <p className="text-sm leading-relaxed text-[var(--fg-secondary)]">
+              {selectedNode.summary}
+            </p>
+
+            {/* Telemetry Key-Values */}
+            <div className="grid grid-cols-2 gap-2.5 font-mono text-xs">
+              <div
+                className="rounded-xl border p-3"
+                style={{
+                  background: 'var(--terminal-bg)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <span className="block text-[10px] uppercase text-[var(--fg-muted)]">
+                  Rozsah / CIDR
+                </span>
+                <span className="mt-1 block font-medium text-[var(--fg-primary)]">
+                  {selectedNode.cidr}
+                </span>
+              </div>
+              <div
+                className="rounded-xl border p-3"
+                style={{
+                  background: 'var(--terminal-bg)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <span className="block text-[10px] uppercase text-[var(--fg-muted)]">
+                  Latence / Linka
+                </span>
+                <span className="mt-1 block font-medium text-[var(--term-prompt)]">
+                  {selectedNode.latency} · {selectedNode.throughput.split(' ')[0]}
+                </span>
+              </div>
+            </div>
+
+            {/* Active Security Policies */}
+            <div>
+              <p className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[var(--fg-muted)]">
+                Aktivní pravidla &amp; Hardening
+              </p>
+              <ul className="space-y-2">
+                {selectedNode.rules.map((rule) => (
+                  <li
+                    key={rule}
+                    className="flex items-start gap-2 rounded-lg border px-3 py-2 font-mono text-xs text-[var(--fg-secondary)]"
+                    style={{
+                      background: 'var(--terminal-bg)',
+                      borderColor: 'var(--border-subtle)',
+                    }}
+                  >
+                    <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--term-prompt)]" />
+                    <span>{rule}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Live Packet Capture Snippet */}
+            <div
+              className="rounded-xl border p-3 font-mono text-[11px]"
+              style={{
+                background: 'var(--terminal-bg)',
+                borderColor: 'var(--border-subtle)',
+              }}
+            >
+              <div className="mb-1.5 flex items-center justify-between text-[var(--fg-muted)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <Radio className="h-3 w-3 text-[var(--term-prompt)]" />
+                  tcpdump / live telemetry
+                </span>
+                <span>{idsEnabled ? 'IPS INLINE' : 'TAP ONLY'}</span>
+              </div>
+              <p className="break-all leading-relaxed text-[var(--term-path)]">
+                {selectedNode.packetSample}
+              </p>
+            </div>
           </div>
-          <div className="flex justify-between text-zinc-300">
-            <span>
-              <span className="text-rose-400">[DROP]</span> Port scan 185.x.x.x → TCP/22
-            </span>
-            <span className="text-rose-400">BLOCKED</span>
+
+          <button
+            type="button"
+            onClick={() => onRunCommand(selectedNode.cliCommand)}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-xs font-semibold transition hover:bg-[var(--surface-card-hover)]"
+            style={{
+              background: 'var(--term-accent-soft)',
+              borderColor: 'var(--term-path)',
+              color: 'var(--fg-primary)',
+            }}
+          >
+            <Terminal className="h-3.5 w-3.5 text-[var(--term-path)]" />
+            Spustit `{selectedNode.cliCommand}` v zsh
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ==========================================================================
+   TAB 3: macOS Finder / Split Terminal Case Studies Explorer
+   ========================================================================== */
+export function ProjectsExplorerView({
+  initialProjectId,
+  onRunCommand,
+}: {
+  initialProjectId?: string;
+  onRunCommand: (cmd: string) => void;
+}) {
+  const categories = [
+    'Vše',
+    'Síťová architektura',
+    'Kyberbezpečnost',
+    'Automatizace & SecOps',
+  ] as const;
+
+  const [category, setCategory] =
+    useState<(typeof categories)[number]>('Vše');
+  const [selectedId, setSelectedId] = useState<string>(
+    initialProjectId ?? PROJECTS[0].id
+  );
+
+  useEffect(() => {
+    if (initialProjectId) {
+      setCategory('Vše');
+      setSelectedId(initialProjectId);
+    }
+  }, [initialProjectId]);
+
+  const filtered =
+    category === 'Vše'
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.category === category);
+
+  const selected: ProjectItem =
+    filtered.find((p) => p.id === selectedId) ?? filtered[0] ?? PROJECTS[0];
+
+  return (
+    <div className="flex h-full flex-col gap-4 p-4 sm:p-6">
+      {/* Category Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <FolderCode className="h-4 w-4 text-[var(--term-path)]" />
+          <h2 className="font-mono text-sm font-semibold text-[var(--fg-primary)]">
+            ~/cases — Vybraná síťová a bezpečnostní nasazení
+          </h2>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {categories.map((cat) => {
+            const active = category === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategory(cat)}
+                className="rounded-lg border px-3 py-1.5 text-xs font-medium transition"
+                style={{
+                  background: active
+                    ? 'var(--term-accent-soft)'
+                    : 'var(--surface-card)',
+                  borderColor: active
+                    ? 'var(--term-path)'
+                    : 'var(--border-subtle)',
+                  color: active ? 'var(--fg-primary)' : 'var(--fg-secondary)',
+                }}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* macOS Split-Pane Finder + Inspector */}
+      <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Sidebar Directory List */}
+        <div
+          className="flex flex-col gap-2 rounded-2xl border p-3 lg:col-span-4"
+          style={{
+            background: 'var(--surface-card)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          <div className="flex items-center justify-between px-2 py-1 font-mono text-[11px] text-[var(--fg-muted)]">
+            <span>SOUBORY ({filtered.length})</span>
+            <span>drwxr-xr-x</span>
+          </div>
+          {filtered.map((project) => {
+            const active = project.id === selected.id;
+            return (
+              <button
+                key={project.id}
+                type="button"
+                onClick={() => setSelectedId(project.id)}
+                className="flex flex-col gap-1 rounded-xl border p-3 text-left transition"
+                style={{
+                  background: active
+                    ? 'var(--term-accent-soft)'
+                    : 'transparent',
+                  borderColor: active
+                    ? 'var(--term-path)'
+                    : 'var(--border-subtle)',
+                }}
+              >
+                <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                  <span className="truncate font-semibold text-[var(--term-path)]">
+                    {project.cliFilename}
+                  </span>
+                  <span className="shrink-0 text-[var(--fg-muted)]">
+                    {project.year}
+                  </span>
+                </div>
+                <span className="text-sm font-semibold text-[var(--fg-primary)]">
+                  {project.title}
+                </span>
+                <span className="text-xs text-[var(--fg-muted)]">
+                  {project.category}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right Detail & Terminal Config Preview */}
+        <div
+          className="flex flex-col justify-between gap-5 rounded-2xl border p-5 lg:col-span-8"
+          style={{
+            background: 'var(--surface-card)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2 font-mono text-xs text-[var(--term-prompt)]">
+                  <span>{selected.index}</span>
+                  <span>·</span>
+                  <span>{selected.category}</span>
+                  <span>·</span>
+                  <span>{selected.year}</span>
+                </div>
+                <h3 className="mt-1 text-xl font-bold text-[var(--fg-primary)]">
+                  {selected.title}
+                </h3>
+                <p className="mt-1 text-sm text-[var(--fg-secondary)]">
+                  {selected.subtitle}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onRunCommand(`cat ${selected.id}`)}
+                className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-medium text-[var(--fg-primary)] transition hover:bg-[var(--surface-card-hover)]"
+                style={{ borderColor: 'var(--border-strong)' }}
+              >
+                <Terminal className="h-3.5 w-3.5 text-[var(--term-path)]" />
+                cat {selected.id}
+              </button>
+            </div>
+
+            {/* Metrics */}
+            <div className="grid grid-cols-3 gap-2.5">
+              {selected.metrics.map((m) => (
+                <div
+                  key={m.label}
+                  className="rounded-xl border p-3"
+                  style={{
+                    background: 'var(--terminal-bg)',
+                    borderColor: 'var(--border-subtle)',
+                  }}
+                >
+                  <p className="font-mono text-base font-bold text-[var(--term-prompt)] sm:text-lg">
+                    {m.value}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[var(--fg-muted)]">
+                    {m.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Challenge / Solution */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div
+                className="rounded-xl border p-3.5"
+                style={{
+                  background: 'var(--terminal-bg)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--term-warn)]">
+                  Výzva
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--fg-secondary)]">
+                  {selected.challenge}
+                </p>
+              </div>
+              <div
+                className="rounded-xl border p-3.5"
+                style={{
+                  background: 'var(--terminal-bg)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--term-prompt)]">
+                  Architektura řešení
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--fg-secondary)]">
+                  {selected.solution}
+                </p>
+              </div>
+            </div>
+
+            {/* Embedded Terminal Snippet */}
+            <div
+              className="overflow-hidden rounded-xl border"
+              style={{
+                background: 'var(--terminal-bg)',
+                borderColor: 'var(--border-subtle)',
+              }}
+            >
+              <div
+                className="flex items-center justify-between border-b px-3.5 py-2 font-mono text-[11px] text-[var(--fg-muted)]"
+                style={{ borderColor: 'var(--border-subtle)' }}
+              >
+                <span>{selected.configTitle}</span>
+                <span className="text-[var(--term-prompt)]">VERIFIED ✓</span>
+              </div>
+              <div className="space-y-1 p-3.5 font-mono text-xs leading-relaxed">
+                {selected.configLines.map((line, i) => (
+                  <div key={i} className={lineColor(line.kind)}>
+                    {line.text}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-1.5">
+              {selected.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-md border px-2.5 py-1 font-mono text-[11px] text-[var(--fg-secondary)]"
+                  style={{
+                    background: 'var(--terminal-bg)',
+                    borderColor: 'var(--border-subtle)',
+                  }}
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+            {selected.repoUrl && (
+              <a
+                href={selected.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--term-path)] hover:underline"
+              >
+                GitHub repozitář
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
           </div>
         </div>
       </div>
-    );
-  }
+    </div>
+  );
+}
 
-  if (type === 'audit') {
-    return (
-      <div className="relative h-56 w-full overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#0b1218] via-[#080d14] to-[#06080d] p-4 shadow-inner">
-        <div className="pointer-events-none absolute right-4 top-4 h-32 w-32 rounded-full bg-emerald-400/20 blur-3xl" />
-        <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-zinc-400">
-          <span>hardening-audit.report</span>
-          <span className="text-emerald-400">TLS 1.3 · GRADE A+</span>
-        </div>
-        <div className="mt-3.5 grid grid-cols-2 gap-2.5">
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
-            <div className="font-mono text-[10px] text-zinc-400">CIS BENCHMARK</div>
-            <div className="mt-1 text-2xl font-bold tabular-nums text-white">98 / 100</div>
+/* ==========================================================================
+   TAB 4: macOS System Information / Activity Monitor Style Specs & Experience
+   ========================================================================== */
+export function SystemSpecsView({
+  onRunCommand,
+  onSwitchTab,
+}: {
+  onRunCommand: (cmd: string) => void;
+  onSwitchTab: (tab: TabId) => void;
+}) {
+  return (
+    <div className="space-y-6 p-4 sm:p-6">
+      {/* Apple "About This Engineer" Banner */}
+      <div
+        className="flex flex-col justify-between gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center"
+        style={{
+          background: 'var(--surface-card)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div className="flex items-center gap-4">
+          <div
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border font-mono text-lg font-bold"
+            style={{
+              background: 'var(--term-accent-soft)',
+              borderColor: 'var(--term-path)',
+              color: 'var(--term-path)',
+            }}
+          >
+            RH
           </div>
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
-            <div className="font-mono text-[10px] text-zinc-400">CRITICAL CVES</div>
-            <div className="mt-1 text-2xl font-bold tabular-nums text-emerald-400">0 open</div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-bold text-[var(--fg-primary)]">
+                {PROFILE.name}
+              </h2>
+              <span
+                className="rounded-full border px-2.5 py-0.5 font-mono text-[11px]"
+                style={{
+                  background: 'var(--term-emerald-soft)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--term-prompt)',
+                }}
+              >
+                {PROFILE.uptimeSla}
+              </span>
+            </div>
+            <p className="text-sm text-[var(--fg-secondary)]">
+              {PROFILE.role} · {PROFILE.location}
+            </p>
+            <p className="mt-0.5 font-mono text-xs text-[var(--fg-muted)]">
+              {PROFILE.osVersion}
+            </p>
           </div>
         </div>
-        <div className="mt-3 space-y-2">
-          {[
-            { label: 'Perimetr & L7 WAF ochrana', pct: '99%' },
-            { label: 'Linux Kernel & SSH Hardening', pct: '98%' },
-            { label: 'PKI / mTLS & DNSSEC validace', pct: '100%' },
-          ].map((row) => (
-            <div key={row.label}>
-              <div className="flex justify-between font-mono text-[10px] text-zinc-300">
-                <span>{row.label}</span>
-                <span className="text-emerald-400">{row.pct}</span>
-              </div>
-              <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => onRunCommand('skills')}
+            className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 font-mono text-xs font-medium text-[var(--fg-primary)] transition hover:bg-[var(--surface-card-hover)]"
+            style={{ borderColor: 'var(--border-strong)' }}
+          >
+            <Terminal className="h-3.5 w-3.5 text-[var(--term-path)]" />
+            Vypsat v zsh
+          </button>
+          <button
+            type="button"
+            onClick={() => onSwitchTab('contact')}
+            className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition"
+            style={{
+              background: 'var(--term-accent-soft)',
+              borderColor: 'var(--term-path)',
+              color: 'var(--fg-primary)',
+            }}
+          >
+            Domluvit spolupráci
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* 6 NetSec Domains (Activity Monitor Style) */}
+      <div>
+        <div className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+          <Cpu className="h-3.5 w-3.5 text-[var(--term-path)]" />
+          Technologický arzenál &amp; protokoly
+        </div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {SKILL_DOMAINS.map((domain) => (
+            <div
+              key={domain.id}
+              className="flex flex-col justify-between gap-3 rounded-2xl border p-4"
+              style={{
+                background: 'var(--surface-card)',
+                borderColor: 'var(--border-subtle)',
+              }}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-[var(--fg-primary)]">
+                    {domain.title}
+                  </h3>
+                  <span className="font-mono text-xs font-semibold text-[var(--term-prompt)]">
+                    {domain.level} %
+                  </span>
+                </div>
                 <div
-                  className="h-full rounded-full"
-                  style={{
-                    width: row.pct,
-                    background: 'linear-gradient(90deg, var(--accent-1), var(--accent-3))',
-                  }}
-                />
+                  className="mt-2 h-1.5 w-full overflow-hidden rounded-full"
+                  style={{ background: 'var(--border-subtle)' }}
+                >
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${domain.level}%`,
+                      background:
+                        'linear-gradient(90deg, var(--term-prompt), var(--term-path))',
+                    }}
+                  />
+                </div>
+                <p className="mt-2.5 text-xs leading-relaxed text-[var(--fg-secondary)]">
+                  {domain.summary}
+                </p>
+              </div>
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap gap-1.5">
+                  {domain.protocols.map((proto) => (
+                    <span
+                      key={proto}
+                      className="rounded-md border px-2 py-0.5 font-mono text-[10px] text-[var(--fg-secondary)]"
+                      style={{
+                        background: 'var(--terminal-bg)',
+                        borderColor: 'var(--border-subtle)',
+                      }}
+                    >
+                      {proto}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onRunCommand(domain.cliCmd)}
+                  className="font-mono text-[11px] text-[var(--term-path)] hover:underline"
+                >
+                  $ {domain.cliCmd} →
+                </button>
               </div>
             </div>
           ))}
         </div>
       </div>
-    );
-  }
+
+      {/* Methodology & Career Timeline */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div
+          className="rounded-2xl border p-5 lg:col-span-6"
+          style={{
+            background: 'var(--surface-card)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          <div className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+            <Workflow className="h-3.5 w-3.5 text-[var(--term-path)]" />
+            Metodika nasazení
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {PROCESS_STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="rounded-xl border p-3.5"
+                style={{
+                  background: 'var(--terminal-bg)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <span className="font-mono text-xs font-bold text-[var(--term-prompt)]">
+                  {item.step}
+                </span>
+                <h3 className="mt-1 text-sm font-semibold text-[var(--fg-primary)]">
+                  {item.title}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--fg-secondary)]">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div
+          className="rounded-2xl border p-5 lg:col-span-6"
+          style={{
+            background: 'var(--surface-card)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          <div className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+            <Activity className="h-3.5 w-3.5 text-[var(--term-prompt)]" />
+            Profesní praxe
+          </div>
+          <div className="space-y-3">
+            {EXPERIENCE.map((exp) => (
+              <div
+                key={exp.period}
+                className="rounded-xl border p-3.5"
+                style={{
+                  background: 'var(--terminal-bg)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-[var(--fg-primary)]">
+                    {exp.role}
+                  </h3>
+                  <span className="font-mono text-[11px] text-[var(--term-path)]">
+                    {exp.period}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs font-medium text-[var(--fg-muted)]">
+                  {exp.company}
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--fg-secondary)]">
+                  {exp.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ==========================================================================
+   TAB 5: Apple Quick Connect / Direct SSH & Mail Console
+   ========================================================================== */
+export function ContactTerminalView({
+  copiedEmail,
+  onCopyEmail,
+  onRunCommand,
+}: {
+  copiedEmail: boolean;
+  onCopyEmail: () => void;
+  onRunCommand: (cmd: string) => void;
+}) {
+  const topics = [
+    {
+      id: 'network',
+      label: 'Návrh podnikové sítě',
+      subject: 'Poptávka: Návrh síťové architektury',
+      body: 'Ahoj Rostislave,\n\nrád bych probral návrh a segmentaci naší síťové infrastruktury.',
+    },
+    {
+      id: 'ztna',
+      label: 'Zero Trust & WireGuard VPN',
+      subject: 'Poptávka: Zero Trust a VPN řešení',
+      body: 'Ahoj Rostislave,\n\npotřebujeme nasadit bezpečný vzdálený přístup (WireGuard / Zero Trust).',
+    },
+    {
+      id: 'audit',
+      label: 'Bezpečnostní audit & Hardening',
+      subject: 'Poptávka: Bezpečnostní audit a hardening',
+      body: 'Ahoj Rostislave,\n\nmáme zájem o bezpečnostní audit perimetru a hardening serverů.',
+    },
+    {
+      id: 'consult',
+      label: 'SIEM / SOC & Konzultace',
+      subject: 'Poptávka: NetSec konzultace / SIEM dohled',
+      body: 'Ahoj Rostislave,\n\nrád bych se domluvil na krátké technické konzultaci.',
+    },
+  ];
+
+  const [selectedTopic, setSelectedTopic] = useState(topics[0]);
+  const mailtoHref = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
+    selectedTopic.subject
+  )}&body=${encodeURIComponent(selectedTopic.body)}`;
 
   return (
-    <div className="relative h-56 w-full overflow-hidden rounded-2xl border border-white/10 bg-[#06080e] p-4 shadow-inner">
+    <div className="mx-auto flex h-full max-w-4xl flex-col justify-center gap-6 p-4 sm:p-8">
       <div
-        className="pointer-events-none absolute -bottom-10 right-0 h-40 w-40 rounded-full opacity-30 blur-3xl"
-        style={{ background: 'linear-gradient(135deg, var(--accent-1), var(--accent-3))' }}
-      />
-      <div className="flex items-center gap-2 border-b border-white/10 pb-2.5 font-mono text-[10px] text-zinc-400">
-        <Terminal className="h-3.5 w-3.5 text-emerald-400" />
-        <span>ansible-playbook netsec-deploy.yml</span>
-        <span className="ml-auto rounded-full bg-emerald-500/15 px-2 py-0.5 text-emerald-400">
-          Drift: 0 ✓
-        </span>
-      </div>
-      <div className="mt-3 space-y-1.5 font-mono text-[11px] leading-relaxed">
-        <div className="text-zinc-500">$ ansible-playbook -i inventory/prod site.yml</div>
-        <div className="text-zinc-300">
-          <span className="text-emerald-400">[OK]</span> core-rtr-01 : BGP peers &amp; ACL synced
-        </div>
-        <div className="text-zinc-300">
-          <span className="text-emerald-400">[OK]</span> fw-edge-ha : Zero Trust ruleset applied
-        </div>
-        <div className="text-cyan-300">✓ Compliance check passed (0 unauthorized changes)</div>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {['Ansible', 'Python', 'nftables', 'GitOps'].map((pill) => (
-          <span
-            key={pill}
-            className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-300"
+        className="rounded-2xl border p-6 sm:p-7"
+        style={{
+          background: 'var(--surface-card)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs text-[var(--term-prompt)]"
+            style={{
+              background: 'var(--term-emerald-soft)',
+              borderColor: 'var(--border-subtle)',
+            }}
           >
-            {pill}
+            <span className="h-2 w-2 rounded-full bg-current" />
+            {PROFILE.availability}
+          </div>
+          <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--fg-muted)]">
+            <Lock className="h-3.5 w-3.5 text-[var(--term-path)]" />
+            TLS 1.3 · Praha / Remote
           </span>
-        ))}
+        </div>
+
+        <h2 className="mt-4 text-2xl font-bold tracking-tight text-[var(--fg-primary)] sm:text-3xl">
+          Potřebuješ zpevnit síť nebo zabezpečit infrastrukturu?
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--fg-secondary)]">
+          Napiš mi přímo na e-mail nebo přes GitHub. Rád proberu návrh sítě,
+          Zero Trust architekturu, NGFW firewally, bezpečnostní audit i dlouhodobý dohled.
+        </p>
+
+        {/* Primary Email & GitHub Action Strip */}
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href={`mailto:${PROFILE.email}`}
+            className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-95"
+            style={{
+              background:
+                'linear-gradient(135deg, var(--term-accent), var(--term-prompt))',
+            }}
+          >
+            <Mail className="h-4 w-4" />
+            Napsat e-mail
+          </a>
+
+          <button
+            type="button"
+            onClick={onCopyEmail}
+            className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-sm font-medium text-[var(--fg-primary)] transition hover:bg-[var(--surface-card-hover)]"
+            style={{
+              background: 'var(--terminal-bg)',
+              borderColor: 'var(--border-strong)',
+            }}
+          >
+            {copiedEmail ? (
+              <Check className="h-4 w-4 text-[var(--term-prompt)]" />
+            ) : (
+              <Copy className="h-4 w-4 text-[var(--term-path)]" />
+            )}
+            {copiedEmail ? 'Zkopírováno do schránky' : PROFILE.email}
+          </button>
+
+          <a
+            href={PROFILE.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-sm font-medium text-[var(--fg-secondary)] transition hover:bg-[var(--surface-card-hover)] hover:text-[var(--fg-primary)]"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
+            GitHub {PROFILE.githubHandle}
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </div>
+
+      {/* Quick Handshake Inquiry Launcher */}
+      <div
+        className="rounded-2xl border p-5"
+        style={{
+          background: 'var(--terminal-bg)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--fg-muted)]">
+          <span>QUICK HANDSHAKE · PŘEDVYPLNĚNÝ E-MAIL</span>
+          <button
+            type="button"
+            onClick={() => onRunCommand('contact')}
+            className="text-[var(--term-path)] hover:underline"
+          >
+            $ contact →
+          </button>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          {topics.map((topic) => {
+            const active = topic.id === selectedTopic.id;
+            return (
+              <button
+                key={topic.id}
+                type="button"
+                onClick={() => setSelectedTopic(topic)}
+                className="rounded-lg border px-3 py-1.5 text-xs font-medium transition"
+                style={{
+                  background: active
+                    ? 'var(--term-accent-soft)'
+                    : 'var(--surface-card)',
+                  borderColor: active
+                    ? 'var(--term-path)'
+                    : 'var(--border-subtle)',
+                  color: active ? 'var(--fg-primary)' : 'var(--fg-secondary)',
+                }}
+              >
+                {topic.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          className="mt-4 flex flex-col justify-between gap-3 rounded-xl border p-3.5 font-mono text-xs sm:flex-row sm:items-center"
+          style={{
+            background: 'var(--surface-card)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          <div className="space-y-1">
+            <p className="text-[var(--fg-muted)]">
+              To: <span className="text-[var(--term-prompt)]">{PROFILE.email}</span>
+            </p>
+            <p className="text-[var(--fg-primary)]">
+              Subject: {selectedTopic.subject}
+            </p>
+          </div>
+          <a
+            href={mailtoHref}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 font-mono text-xs font-semibold text-[var(--fg-primary)] transition hover:bg-[var(--surface-card-hover)]"
+            style={{
+              background: 'var(--term-accent-soft)',
+              borderColor: 'var(--term-path)',
+            }}
+          >
+            <Send className="h-3.5 w-3.5 text-[var(--term-path)]" />
+            Otevřít v poštovním klientu
+          </a>
+        </div>
       </div>
     </div>
   );
