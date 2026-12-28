@@ -1,20 +1,23 @@
-# Rostislav Hrubý — Network & Cybersecurity Portfolio
+# Rostislav Hrubý — macOS CMD NetSec Portfolio (`xiffy1/xajf`)
 
-Moderní osobní portfolio zaměřené na **síťovou architekturu a kybernetickou bezpečnost**, postavené na nejmodernějším frontendovém stacku s automatickým nasazováním na **GitHub Pages**.
+Osobní portfolio pro oblast **síťové architektury a kybernetické bezpečnosti**, navržené jako obří interaktivní **macOS Terminál (`Terminal.app`) a Apple Ecosystem Command Center**.
 
 - **Živý web:** https://xiffy1.github.io/xajf/
-- **Stack:** React 19 · TypeScript · Vite 6 · Tailwind CSS v4 · Motion · Lucide React · GitHub Actions CI/CD
+- **Stack:** React 19 · TypeScript 5.7 · Vite 6 · Tailwind CSS v4 · Motion · Lucide React · GitHub Actions Pages
 
-## Hlavní prvky rozhraní
+## Hlavní funkce
+- **Obří interaktivní macOS Terminál (`zsh`)**: funkční příkazový řádek s historií (`↑`/`↓`), doplňováním (`Tab`), `Ctrl+L` a rychlými klikacími příkazy (`help`, `whoami`, `projects`, `skills`, `topology`, `ping 1.1.1.1`, `traceroute`, `wg show`, `nmap --audit`, `bgp summary`, `experience`, `contact`, `theme`, `clear`).
+- **Apple ekosystém & 4 profily vzhledu**: přepínání profilů **Sequoia Glass**, **Cupertino Frost (Light)**, **Homebrew Pro** a **Oceanic NOC**, horní macOS Menu Bar, funkční semafory okna (reset / minimalizace / fullscreen zoom), plovoucí Dock a vyhledávání **Spotlight (`⌘K` / `Ctrl+K`)**.
+- **5 karet v okně Terminálu**: `zsh — terminál`, `netmap — topologie` (interaktivní Zero Trust mapa + přepínače mTLS/IDS/DDoS), `~/cases — projekty` (rozštěpený náhled případových studií a konfigurací), `sysinfo — arzenál & praxe`, `ssh/mail — kontakt`.
 
-- **Interaktivní NetSec Bento Grid:** Živá SecOps & Firewall konzole (`Firewall` / `Topologie` / `Pravidla`), NOC/SOC uzel s živým pražským časem (`PRG · CET`), technologický arzenál a vizualizace L3–L7 filtrace provozu.
-- **Katalog síťových & bezpečnostních projektů:** Filtrovatelné případové studie (`Síťová architektura`, `Kyberbezpečnost`, `Automatizace & SecOps`) s vlastními vizuálními mockupy (Zero Trust topologie, SIEM telemetrie, CIS audit, Ansible NetDevOps) a detailním modalem.
-- **Vizuální hloubka & `Ctrl+K` paleta:** Kurzorové spotlight karty, přepínatelné barevné akcenty (*Cyber Cyan*, *Emerald SOC*, *Violet Nebula*, *Amber Threat*), tmavý / světlý režim a okamžitá klávesová navigace.
+## Kde upravovat obsah
+Veškeré osobní údaje, e-mail, síťové uzly, dovednosti, projekty a praxi najdete přehledně v souboru `src/data/portfolio.ts`.
 
-## Jak upravit vlastní obsah
+## Lokální vývoj a publikace
+```bash
+npm install
+npm run dev      # lokální náhled na http://localhost:5173/xajf/
+npm run build    # TypeScript kontrola + produkční build do dist/
+```
 
-Veškeré texty, projekty, zkušenosti, technologie a kontakty najdeš v jednom typovaném souboru:
-
-- [`src/data/portfolio.ts`](./src/data/portfolio.ts)
-
-Po úpravě a uložení změny do větve `main` (klidně přímo na GitHubu) se automaticky spustí workflow **GitHub Actions** (`.github/workflows/deploy.yml`), který projekt sestaví a nasadí na GitHub Pages.
+Každý push do větve `main` automaticky spustí workflow `.github/workflows/deploy.yml` a nasadí novou verzi na GitHub Pages.
